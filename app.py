@@ -447,11 +447,11 @@ if len(trend) >= 3:
         diff_pct = ((typical - avg_7d) / avg_7d) * 100
 
         if diff_pct >= 25:
-            label, msg, accent = "Price spike", f"{diff_pct:.0f}% above the usual rate (₹{avg_7d:.0f}/kg).", "#F87171"
+            label, msg, accent = "Price spike : ", f"{diff_pct:.0f}% above the usual rate (₹{avg_7d:.0f}/kg).", "#F87171"
         elif diff_pct >= 10:
-            label, msg, accent = "A bit high", f"{diff_pct:.0f}% above the usual rate (₹{avg_7d:.0f}/kg).", "#FBBF24"
+            label, msg, accent = "A bit high : ", f"{diff_pct:.0f}% above the usual rate (₹{avg_7d:.0f}/kg).", "#FBBF24"
         elif diff_pct <= -10:
-            label, msg, accent = "Good deal", f"{abs(diff_pct):.0f}% below the usual rate (₹{avg_7d:.0f}/kg).", "#4ADE80"
+            label, msg, accent = "Good deal : ", f"{abs(diff_pct):.0f}% below the usual rate (₹{avg_7d:.0f}/kg).", "#4ADE80"
         else:
             label, msg, accent = "Normal price : ", f"Around the usual rate (₹{avg_7d:.0f}/kg).", "#94A3B8"
 
