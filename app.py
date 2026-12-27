@@ -7,8 +7,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import psycopg
 import streamlit as st
+from theme_switch import theme_switch
 from dotenv import load_dotenv
-
 load_dotenv()
 
 st.set_page_config(
@@ -29,24 +29,9 @@ header[data-testid="stHeader"] {
     unsafe_allow_html=True,
 )
 
-# SINGLE THEME TOGGLE (synced with ?theme=dark | light, no iframe duplicate)
+# CABBAGE THEME SWITCH
 if "theme_dark" not in st.session_state:
-    st.session_state.theme_dark = (
-        str(st.query_params.get("theme", "light")).strip().lower() == "dark"
-    )
-
-left_hdr, right_hdr = st.columns([9, 1], vertical_alignment="center")
-with right_hdr:
-    next_dark = st.toggle(
-        "Dark mode",
-        value=st.session_state.theme_dark,
-        key="mp_theme_toggle",
-        label_visibility="collapsed",
-    )
-    if next_dark != st.session_state.theme_dark:
-        st.session_state.theme_dark = next_dark
-        st.query_params["theme"] = "dark" if next_dark else "light"
-        st.rerun()
+    st.session_state.theme_dark = False
 
 theme = st.session_state.theme_dark
 
@@ -338,12 +323,16 @@ def draw(fig, height=380):
     st.plotly_chart(fig, config={"displayModeBar": False}, use_container_width=True)
 
 
-st.markdown(
-    '<div class="hero">'
-    "<h1>🥬 Today's Vegetable Market</h1>"
-    "<p>🏷️Check the price before you buy</p></div>",
-    unsafe_allow_html=True,
-)
+st.markdown('<div class="hero">', unsafe_allow_html=True)
+left, right = st.columns([0.85, 0.15], vertical_alignment="center")
+with left:
+    st.markdown("<h1>🥬 Today's Vegetable Market</h1>", unsafe_allow_html=True)
+with right:
+    st.session_state.theme_dark = theme_switch(
+        value=st.session_state.theme_dark,
+        key="hero_theme_switch",
+    )
+st.markdown("<p>🏷️Check the price before you buy</p></div>", unsafe_allow_html=True)
 
 with st.container(border=True):
     st.markdown("### 🧺 What do you want to check?")

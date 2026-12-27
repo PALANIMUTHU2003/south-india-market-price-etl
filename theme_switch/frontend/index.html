@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  
+  *, *::before, *::after { box-sizing: border-box; }
+  
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .wrap {
+    width: 100%;
+    height: 48px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: 8px;
+
+  }
+
+  .switch {
+    width: 78px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    padding: 4px;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    transition: background-color .22s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .switch.light { background: #7AB490; }
+  .switch.dark { background: #347A50; }
+
+  .knob {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgba(0,0,0,.18);
+    transition: transform .22s ease;
+  }
+
+  .switch[aria-checked="true"] .knob {
+    transform: translateX(38px);
+  }
+
+  .switch:focus-visible {
+    outline: 3px solid rgba(52,122,80,.28);
+    outline-offset: 3px;
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <button
+    class="switch light"
+    id="switch"
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label="Toggle dark mode">
+    <span class="knob">🧑‍🌾</span>
+  </button>
+</div>
+
+<script>
+(function () {
+  const button = document.getElementById("switch");
+  let current = false;
+
+  function send(type, data) {
+    window.parent.postMessage({
+      isStreamlitMessage: true,
+      type: type,
+      ...data
+    }, "*");
+  }
+
+  function render(value) {
+    current = Boolean(value);
+    button.classList.toggle("dark", current);
+    button.classList.toggle("light", !current);
+    button.setAttribute("aria-checked", String(current));
+  }
+
+  button.addEventListener("click", function () {
+    render(!current);
+    send("streamlit:setComponentValue", {
+      value: current
+    });
+  });
+
+  window.addEventListener("message", function (event) {
+    const d = event.data || {};
+
+    if (d.type === "streamlit:render") {
+      const args = d.args || {};
+      render(args.value);
+    }
+  });
+
+  send("streamlit:componentReady", {
+    apiVersion: 1
+  });
+
+  send("streamlit:setFrameHeight", {
+    height: 48
+  });
+})();
+</script>
+</body>
+</html>
