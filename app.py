@@ -182,7 +182,7 @@ div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {{
 
 @media (max-width: 640px) {{
     .block-container {{
-        padding-top: 1rem;
+        padding-top: 3.5rem;
         padding-left: 0.65rem;
         padding-right: 0.65rem;
     }}
