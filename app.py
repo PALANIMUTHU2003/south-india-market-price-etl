@@ -366,6 +366,7 @@ def draw(fig, height=380):
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color=text_color),
+        dragmode=False,  # disables drag/pan
     )
     fig.update_xaxes(
         showgrid=True,
@@ -373,6 +374,7 @@ def draw(fig, height=380):
         zeroline=False,
         tickfont=dict(color=text_color),
         title_font=dict(color=text_color),
+        fixedrange=True,  # locks X axis zoom/pan
     )
     fig.update_yaxes(
         showgrid=True,
@@ -380,8 +382,9 @@ def draw(fig, height=380):
         zeroline=False,
         tickfont=dict(color=text_color),
         title_font=dict(color=text_color),
+        fixedrange=True,  # locks Y axis zoom/pan
     )
-    st.plotly_chart(fig, config={"displayModeBar": False}, use_container_width=True)
+    st.plotly_chart(fig, config={"displayModeBar": False, "scrollZoom": False, "staticPlot": True}, use_container_width=True)
 
 
 st.markdown(
