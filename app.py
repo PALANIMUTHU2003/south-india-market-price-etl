@@ -9,24 +9,13 @@ import psycopg
 import streamlit as st
 from theme_switch import theme_switch
 from dotenv import load_dotenv
+
 load_dotenv()
 
 st.set_page_config(
     page_title="Namma Market",
     page_icon="🥬",
     layout="wide",
-)
-
-st.markdown(
-    f"""
-<style>
-header[data-testid="stHeader"] {{
-    background-color: {{bg}} !important;
-    border-bottom: 1px solid {{border_color}};
-}}
-</style>
-""",
-    unsafe_allow_html=True,
 )
 
 # CABBAGE THEME SWITCH
@@ -53,6 +42,19 @@ else:
     accent_color = "#347A50"
     input_bg = "#F2F6F2"
     grid_color = "rgba(37,67,55,0.10)"
+
+# TOP HEADER STYLE (matches active light/dark theme)
+st.markdown(
+    f"""
+<style>
+header[data-testid="stHeader"] {{
+    background-color: {bg} !important;
+    border-bottom: 1px solid {border_color};
+}}
+</style>
+""",
+    unsafe_allow_html=True,
+)
 
 st.markdown(
     f"""
@@ -87,18 +89,35 @@ div[data-testid="stCheckbox"] {{
 }}
 
 .hero {{
+    position: relative;
     border-radius: 20px;
     padding: 30px;
+    padding-right: 112px;
     box-shadow: 0 4px 18px rgba(0,0,0,0.04);
 }}
 
 .hero h1 {{
+    margin: 0 !important;
     color: {text_color};
-    font-size: 36px;
+    font-size: 44px;
+    line-height: 1;
 }}
 
 .hero p {{
+    margin: 0 0 0 0 !important;
     color: {secondary};
+}}
+
+/* Lock theme_switch iframe to top-right of the hero */
+div[data-testid="stElementContainer"]:has(iframe[title*="theme_switch"]),
+div[data-testid="stIFrame"]:has(iframe[title*="theme_switch"]),
+div[data-testid="stElementContainer"]:has(iframe[srcdoc*="Toggle dark mode"]),
+div[data-testid="stIFrame"]:has(iframe[srcdoc*="Toggle dark mode"]) {{
+    position: absolute !important;
+    top: calc(2.5rem + 28px) !important;
+    right: 28px !important;
+    width: 86px !important;
+    z-index: 50 !important;
 }}
 
 .stApp h3,
@@ -169,11 +188,20 @@ div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {{
     }}
     .hero {{
         padding: 14px 16px;
+        padding-right: 92px;
         border-radius: 16px;
     }}
     .hero h1 {{
         font-size: 22px;
         line-height: 1.2;
+    }}
+    div[data-testid="stElementContainer"]:has(iframe[title*="theme_switch"]),
+    div[data-testid="stIFrame"]:has(iframe[title*="theme_switch"]),
+    div[data-testid="stElementContainer"]:has(iframe[srcdoc*="Toggle dark mode"]),
+    div[data-testid="stIFrame"]:has(iframe[srcdoc*="Toggle dark mode"]) {{
+        top: calc(1rem + 14px) !important;
+        right: 12px !important;
+        width: 80px !important;
     }}
     .card {{
         height: auto !important;
@@ -187,23 +215,31 @@ div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {{
         margin-top: 16px !important;
     }}
     div[data-testid="stTabs"] [role="tablist"] {{
+        display: flex !important;
         flex-wrap: nowrap !important;
         overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        scroll-snap-type: x proximity;
         scrollbar-width: none;
-        gap: 6px !important;
+        gap: 8px !important;
+        padding: 4px 2px 8px 2px !important;
+        justify-content: flex-start !important;
     }}
     div[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar {{
         display: none;
     }}
     div[data-testid="stTab"] {{
         flex: 0 0 auto !important;
-        padding: 6px 10px !important;
+        scroll-snap-align: start;
+        padding: 6px 12px !important;
+        border-radius: 10px !important;
     }}
     div[data-testid="stTab"] p,
     [role="tab"] p {{
         font-size: 14px !important;
-        white-space: nowrap;
+        white-space: nowrap !important;
+        margin: 0 !important;
     }}
 }}
 
@@ -348,16 +384,20 @@ def draw(fig, height=380):
     st.plotly_chart(fig, config={"displayModeBar": False}, use_container_width=True)
 
 
-st.markdown('<div class="hero">', unsafe_allow_html=True)
-left, right = st.columns([0.74, 0.26], vertical_alignment="center")
-with left:
-    st.markdown("<h1>🥬 Today's Vegetable Market</h1>", unsafe_allow_html=True)
-with right:
-    st.session_state.theme_dark = theme_switch(
-        value=st.session_state.theme_dark,
-        key="hero_theme_switch",
-    )
-st.markdown("<p>🏷️Check the price before you buy</p></div>", unsafe_allow_html=True)
+st.markdown(
+    """
+<div class="hero">
+  <h1>🥬 Today's Vegetable Market</h1>
+  <p>🏷️ Check the price before you buy</p>
+</div>
+""",
+    unsafe_allow_html=True,
+)
+
+st.session_state.theme_dark = theme_switch(
+    value=st.session_state.theme_dark,
+    key="hero_theme_switch",
+)
 
 with st.container(border=True):
     st.markdown("### 🧺 What do you want to check?")
