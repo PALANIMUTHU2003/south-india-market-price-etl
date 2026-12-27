@@ -1,5 +1,5 @@
 import os, sys, time
-from datetime import date
+from datetime import datetime, timedelta, timezone
 import pandas as pd
 import requests
 from dotenv import load_dotenv
@@ -35,8 +35,12 @@ df = pd.DataFrame(rows)
 if df.empty:
     sys.exit("No records returned")
 df.columns = df.columns.str.lower()
-df = df[df["state"].isin(STATES)]
-path = f"data/raw/mandi_{date.today():%Y%m%d}.csv"
+names = {s.lower(): s for s in STATES}
+df["state"] = df["state"].astype(str).str.split().str.join(" ").str.lower().map(names)
+df = df[df["state"].notna()]
+
+today_ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+path = f"data/raw/mandi_{today_ist:%Y%m%d}.csv"
 os.makedirs("data/raw", exist_ok=True)
 df.to_csv(path, index=False)
 

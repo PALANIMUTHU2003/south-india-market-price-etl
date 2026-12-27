@@ -272,7 +272,6 @@ button[role="tab"][aria-selected="true"] {{
     fill: #FFFFFF !important;
 }}
 
-div.stTabs [role="tablist"] > div:last-child,
 div.stTabs [role="tablist"] [data-baseweb="tab-highlight"]::after,
 div.stTabs [role="tab"][aria-selected="true"]::after,
 div[data-testid="stTabs"] [role="tab"][aria-selected="true"]::before {{
@@ -397,10 +396,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.session_state.theme_dark = theme_switch(
+new_value = theme_switch(
     value=st.session_state.theme_dark,
     key="hero_theme_switch",
 )
+if new_value is not None and new_value != st.session_state.theme_dark:
+    st.session_state.theme_dark = new_value
+    st.rerun()
 
 with st.container(border=True):
     st.markdown("### 🧺 What do you want to check?")
@@ -643,15 +645,21 @@ with t4:
     if len(dates) < 2:
         st.write("We need at least two days of prices.")
     else:
-        pivot = basket.pivot_table(index="commodity", columns="full_date", values="price")
-        change = (pivot[dates[-1]] - pivot[dates[-2]]).dropna().round(1)
+        two = read("SELECT commodity, district, market, full_date, modal_price "
+                   "FROM price_report WHERE state=%s AND full_date IN (%s, %s)",
+                   (state, dates[-2], dates[-1]))
+        two["modal_price"] = two["modal_price"].astype(float) / 100
+        pivot = two.pivot_table(index=["commodity", "district", "market"],
+                                columns="full_date", values="modal_price",
+                                aggfunc="median").dropna()
+        change = (pivot[dates[-1]] - pivot[dates[-2]]).groupby("commodity").median().round(1)
         change.index = change.index.map(bilingual)
         up, down = st.columns(2)
         up.markdown("**🔺 Price went up**")
         up.dataframe(change[change > 0].nlargest(10).rename("₹ per kg"))
         down.markdown("**🔻 Price went down**")
         down.dataframe(change[change < 0].nsmallest(10).rename("₹ per kg"))
-        st.caption(f"{dates[-2]:%d %b} compared with {dates[-1]:%d %b}")
+        st.caption(f"{dates[-2]:%d %b} compared with {dates[-1]:%d %b} · same markets only")
 
 with t5:
     st.info("Choose your district to see prices in its markets.")

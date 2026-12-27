@@ -14,21 +14,25 @@ text = ["state", "district", "market", "commodity", "variety", "grade"]
 prices = ["min_price", "max_price", "modal_price"]
 for c in text:
     df[c] = df[c].fillna("Unknown").astype(str).str.strip()
+df["state"] = df["state"].str.split().str.join(" ")
 for c in prices:
     df[c] = pd.to_numeric(df[c], errors="coerce")
 df["arrival_date"] = pd.to_datetime(df["arrival_date"], format="%d/%m/%Y", errors="coerce")
 
-# 2. Mark bad rows
+# 2. Mark bad rows: the first reason found is kept
 df["reason"] = ""
-df.loc[df.duplicated(["arrival_date"] + text), "reason"] = "duplicate"
-wrong = (df.min_price > df.modal_price) | (df.modal_price > df.max_price)
-df.loc[wrong, "reason"] = "price order wrong"
-df.loc[df[prices].isna().any(axis=1) | (df[prices] <= 0).any(axis=1), "reason"] = "bad price"
-df.loc[df.arrival_date.isna(), "reason"] = "bad date"
+
+def mark(mask, reason):
+    df.loc[mask & (df.reason == ""), "reason"] = reason
+
+mark(df.arrival_date.isna(), "bad date")
+mark(df[prices].isna().any(axis=1) | (df[prices] <= 0).any(axis=1), "bad price")
+mark((df.min_price > df.modal_price) | (df.modal_price > df.max_price), "price order wrong")
+dup = df[df.reason == ""].duplicated(["arrival_date"] + text)
+df.loc[dup[dup].index, "reason"] = "duplicate"
+
 good = df[df.reason == ""].copy()
 bad = df[df.reason != ""]
-if good.empty:
-    sys.exit("No good rows, nothing loaded")
 good["arrival_date"] = good.arrival_date.dt.date
 cols = ["arrival_date"] + text + prices
 
@@ -66,3 +70,5 @@ with psycopg.connect(os.environ["NEON_URL"]) as conn, conn.cursor() as cur:
                 "VALUES (%s, %s, %s, %s)", (name, len(df), len(good), len(bad)))
 
 print(len(good), "loaded,", len(bad), "rejected")
+if good.empty:
+    sys.exit("No good rows: check bad_rows")
