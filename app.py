@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 st.set_page_config(
-    page_title="MandiPulse",
+    page_title="Namma Market",
     page_icon="🥬",
     layout="wide",
 )
@@ -574,7 +574,7 @@ with t3:
             f"(₹{extra:.0f}/kg above wholesale)."
         )
 
-    with st.expander("🚕 Optional: side check for mandi travel"):
+    with st.expander("🚕 Optional: side check for market travel"):
         fare = st.number_input("Round-trip auto/bus fare (₹)", 0.0, 1000.0, 0.0, 10.0, key=f"fare_{state}_{item}")
         qty_kg = st.number_input("Planned purchase (kg)", 0.5, 100.0, 3.0, 0.5, key=f"qty_{state}_{item}")
         gross_saved = max(extra, 0.0) * qty_kg
