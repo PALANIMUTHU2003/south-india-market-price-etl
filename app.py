@@ -17,13 +17,13 @@ st.set_page_config(
     layout="wide",
 )
 
-# TOP HEADER STYLE
 st.markdown(
-    """
+    f"""
 <style>
-header[data-testid="stHeader"] {
-    background-color: #0B1120;
-}
+header[data-testid="stHeader"] {{
+    background-color: {{bg}} !important;
+    border-bottom: 1px solid {{border_color}};
+}}
 </style>
 """,
     unsafe_allow_html=True,
@@ -163,22 +163,47 @@ div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {{
 
 @media (max-width: 640px) {{
     .block-container {{
-        padding-top: 1.25rem;
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
+        padding-top: 1rem;
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
     }}
     .hero {{
-        padding: 16px 18px;
+        padding: 14px 16px;
+        border-radius: 16px;
     }}
     .hero h1 {{
-        font-size: 24px;
+        font-size: 22px;
+        line-height: 1.2;
     }}
     .card {{
-        min-height: 76px;
+        height: auto !important;
+        min-height: 96px;
         padding: 10px 12px;
     }}
     .card b {{
         font-size: 22px;
+    }}
+    div[data-testid="stTabs"] {{
+        margin-top: 16px !important;
+    }}
+    div[data-testid="stTabs"] [role="tablist"] {{
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px !important;
+    }}
+    div[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar {{
+        display: none;
+    }}
+    div[data-testid="stTab"] {{
+        flex: 0 0 auto !important;
+        padding: 6px 10px !important;
+    }}
+    div[data-testid="stTab"] p,
+    [role="tab"] p {{
+        font-size: 14px !important;
+        white-space: nowrap;
     }}
 }}
 
@@ -324,7 +349,7 @@ def draw(fig, height=380):
 
 
 st.markdown('<div class="hero">', unsafe_allow_html=True)
-left, right = st.columns([0.85, 0.15], vertical_alignment="center")
+left, right = st.columns([0.74, 0.26], vertical_alignment="center")
 with left:
     st.markdown("<h1>🥬 Today's Vegetable Market</h1>", unsafe_allow_html=True)
 with right:
@@ -388,11 +413,11 @@ if len(trend) >= 3:
             label, msg, accent = "Normal price : ", f"Around the usual rate (₹{avg_7d:.0f}/kg).", "#94A3B8"
 
         st.markdown(
-            f'<div style="font-size:0.9rem;margin:4px 0 12px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
-            f'<span style="color:{{accent}};">Showing {item} in {state} · {latest:%d %b %Y}</span>'
-            f'<span style="color:{{accent_color}};">|</span>'
-            f'<span><style="color:000000;font-weight:600;">{label}'
-            f'<span style="color:{accent_color};">{msg}</span></span>'
+            f'<div style="font-size:0.9rem;margin:6px 0 12px 0;line-height:1.45;word-break:break-word;">'
+            f'<span style="color:{accent_color};font-weight:600;">Showing {escape(item)} in {escape(state)} · {latest:%d %b %Y}</span>'
+            f'<span style="color:{secondary};margin:0 8px;">|</span>'
+            f'<span style="color:{text_color};font-weight:600;">{escape(label)}</span>'
+            f'<span style="color:{accent_color};font-weight:600;">{escape(msg)}</span>'
             f"</div>",
             unsafe_allow_html=True,
         )
