@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pandas requests python-dotenv
+      - run: pip install pandas requests python-dotenv "psycopg[binary]"
       - run: python extract.py
         env:
           DATA_GOV_KEY: ${{ secrets.DATA_GOV_KEY }}
@@ -23,3 +23,6 @@ jobs:
           git add -f data/raw/mandi_*.csv
           git diff --cached --quiet || git commit -m "Daily prices"
           git push
+      - run: python load.py
+        env:
+          NEON_URL: ${{ secrets.NEON_URL }}
