@@ -389,7 +389,7 @@ def draw(fig, height=380):
 st.markdown(
     """
 <div class="hero">
-  <h1>🥬 Today's Vegetable Market</h1>
+  <h1>🥬 Latest Vegetable Market</h1>
   <p>🏷️ Check the price before you buy</p>
 </div>
 """,
@@ -449,13 +449,13 @@ if len(trend) >= 3:
         diff_pct = ((typical - avg_7d) / avg_7d) * 100
 
         if diff_pct >= 25:
-            label, msg, accent = "Price spike : ", f"{diff_pct:.0f}% above the usual rate (₹{avg_7d:.0f}/kg).", "#F87171"
+            label, msg, accent = "Price spike : ", f"{diff_pct:.0f}% above the recent average (₹{avg_7d:.0f}/kg).", "#F87171"
         elif diff_pct >= 10:
-            label, msg, accent = "A bit high : ", f"{diff_pct:.0f}% above the usual rate (₹{avg_7d:.0f}/kg).", "#FBBF24"
+            label, msg, accent = "A bit high : ", f"{diff_pct:.0f}% above the recent average (₹{avg_7d:.0f}/kg).", "#FBBF24"
         elif diff_pct <= -10:
-            label, msg, accent = "Good deal : ", f"{abs(diff_pct):.0f}% below the usual rate (₹{avg_7d:.0f}/kg).", "#4ADE80"
+            label, msg, accent = "Good deal : ", f"{abs(diff_pct):.0f}% below the recent average (₹{avg_7d:.0f}/kg).", "#4ADE80"
         else:
-            label, msg, accent = "Normal price : ", f"Around the usual rate (₹{avg_7d:.0f}/kg).", "#94A3B8"
+            label, msg, accent = "Normal price : ", f"Around the recent average (₹{avg_7d:.0f}/kg).", "#94A3B8"
 
         st.markdown(
             f'<div style="font-size:0.9rem;margin:6px 0 12px 0;line-height:1.45;word-break:break-word;">'
@@ -482,7 +482,7 @@ for col, label, (_, row) in zip(cols[1:], labels, m.head(3).iterrows()):
 
 t1, t2, t3, t4, t5 = st.tabs(
     [
-        "🏠 Today's prices",
+        "🏠 Latest prices",
         "🛒 My shopping cost",
         "🏪 Is my shop costly?",
         "📈 Price up or down",
@@ -568,7 +568,8 @@ with t2:
                     if r["Qty (kg)"] > 0:
                         item_cost = r["₹ / kg"] * r["Qty (kg)"]
                         lines.append(f"- {r['Vegetable']} - {r['Qty (kg)']:g} kg (₹{item_cost:,.0f})")
-                lines.append(f"*Estimated total: ₹{total:,.0f}*")
+                lines.append(f"Wholesale total: ₹{total:,.0f} (not a bill)")
+                lines.append(f"*Keep about ₹{total * 1.2:,.0f} to ₹{total * 1.4:,.0f} for shop buying*")
 
                 msg = "\n".join(lines)
                 wa_url = f"https://api.whatsapp.com/send?text={quote(msg, safe='')}"
