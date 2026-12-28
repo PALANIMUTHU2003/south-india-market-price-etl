@@ -4,6 +4,9 @@ A daily pipeline that collects wholesale market prices for five South Indian sta
 
 **Live app:** https://nammamarket.streamlit.app/
 
+<img width="1505" height="630" alt="Screenshot 2026-12-27 160622" src="https://github.com/user-attachments/assets/260762c6-cdf4-47ae-99d7-ebdd9bfc0b63" />
+<img width="1463" height="582" alt="Screenshot 2026-12-27 163040" src="https://github.com/user-attachments/assets/5a628948-5691-4f59-bf37-08298b4b406a" />
+
 ## What it answers
 
 - Which market sells an item cheapest?
