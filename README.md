@@ -4,8 +4,9 @@ A daily pipeline that collects wholesale market prices for five South Indian sta
 
 **Live app:** https://nammamarket.streamlit.app/
 
-<img width="1505" height="630" alt="Screenshot 2026-12-27 160622" src="https://github.com/user-attachments/assets/260762c6-cdf4-47ae-99d7-ebdd9bfc0b63" />
-<img width="1463" height="582" alt="Screenshot 2026-12-27 163040" src="https://github.com/user-attachments/assets/5a628948-5691-4f59-bf37-08298b4b406a" />
+<img width="1868" height="830" alt="Screenshot 2026-12-28 145331" src="https://github.com/user-attachments/assets/ac7e71f2-0502-4c93-b314-1b0c0e2f847a" />
+
+<img width="1777" height="822" alt="Screenshot 2026-12-28 145347" src="https://github.com/user-attachments/assets/b9a58ccb-2660-443b-b483-25e1f27d4426" />
 
 ## What it answers
 
